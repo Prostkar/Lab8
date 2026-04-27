@@ -1,0 +1,167 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
+
+#define MAX 100
+
+void clear_buffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+
+void input_array_size(int* n) {
+    printf("Enter the size of the array: ");
+    while (scanf_s("%d", n) != 1) {
+        printf("Invalid input! Please enter a number: ");
+        clear_buffer();
+    }
+    if (*n <= 0) {
+        printf("Error: Size must be a positive integer!\n");
+        exit(1);
+    }
+}
+
+void fill_with_random(int* arr, int n) {
+    for (int i = 0; i < n; i++) {
+        *(arr + i) = (rand() % 201) - 100;
+    }
+}
+
+void print_array(int* arr, int n) {
+    printf("Array elements: ");
+    for (int i = 0; i < n; i++) {
+        printf("%d ", *(arr + i));
+    }
+    printf("\n");
+}
+
+int get_max_element_index(int* arr, int n) {
+    int max_idx = 0;
+    for (int i = 1; i < n; i++) {
+        if (*(arr + i) > *(arr + max_idx)) {
+            max_idx = i;
+        }
+    }
+    return max_idx;
+}
+
+int get_sum_abs_five_largest(int* arr, int n) {
+    int temp[1000];
+    for (int i = 0; i < n; i++) {
+        *(temp + i) = *(arr + i);
+    }
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (*(temp + j) < *(temp + j + 1)) {
+                int swap = *(temp + j);
+                *(temp + j) = *(temp + j + 1);
+                *(temp + j + 1) = swap;
+            }
+        }
+    }
+    int sum = 0;
+    int limit = (n < 5) ? n : 5;
+    for (int i = 0; i < limit; i++) {
+        sum += abs(*(temp + i));
+    }
+    return sum;
+}
+
+int main() {
+    int choice;
+    srand(time(NULL));
+
+    while (1) {
+        printf("\n--- MAIN MENU ---\n");
+        printf("1. Matrix Column Sums (Task 1)\n");
+        printf("2. Array Max Index and Top 5 Sum (Task 2)\n");
+        printf("3. Exit\n");
+        printf("Select an option: ");
+
+        if (scanf_s("%d", &choice) != 1) {
+            printf("Invalid input! Please enter 1, 2, or 3.\n");
+            clear_buffer();
+            continue;
+        }
+
+        switch (choice) {
+        case 1: {
+            int n;
+            int A[MAX][MAX];
+            int sums[MAX];
+
+            printf("Enter the size of the matrix n: ");
+            while (scanf_s("%d", &n) != 1) {
+                printf("Invalid input! Enter a number: ");
+                clear_buffer();
+            }
+
+            if (n > MAX || n <= 0) {
+                printf("Error: Invalid size.\n");
+                break;
+            }
+
+            printf("Enter the elements of the matrix %dx%d:\n", n, n);
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    printf("A[%d][%d] = ", i, j);
+                    while (scanf_s("%d", (int*)(A + i) + j) != 1) {
+                        printf("Invalid element! Enter a number for A[%d][%d]: ", i, j);
+                        clear_buffer();
+                    }
+                }
+            }
+
+            for (int j = 0; j < n; j++) {
+                *(sums + j) = 0;
+                for (int i = 0; i < n; i++) {
+                    *(sums + j) += *((int*)A + i * MAX + j);
+                }
+            }
+
+            printf("\nInput matrix A:\n");
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    printf("%4d ", *((int*)A + i * MAX + j));
+                }
+                printf("\n");
+            }
+
+            printf("\nResulting array of column sums (a[i]):\n(");
+            for (int i = 0; i < n; i++) {
+                printf("%d", *(sums + i));
+                if (i < n - 1) printf(", ");
+            }
+            printf(")\n");
+            break;
+        }
+
+        case 2: {
+            int n_arr;
+            int data[1000];
+
+            input_array_size(&n_arr);
+            fill_with_random(data, n_arr);
+            print_array(data, n_arr);
+
+            int max_index = get_max_element_index(data, n_arr);
+            int sum_five = get_sum_abs_five_largest(data, n_arr);
+
+            printf("\n--- Results ---\n");
+            printf("1) Index of the maximum element: %d\n", max_index);
+            printf("   Value of the maximum element: %d\n", *(data + max_index));
+            printf("2) Sum of absolute values of the 5 largest elements: %d\n", sum_five);
+            break;
+        }
+
+        case 3:
+            printf("Exiting the program...\n");
+            return 0;
+
+        default:
+            printf("Invalid choice! Please try again.\n");
+        }
+    }
+    return 0;
+}
